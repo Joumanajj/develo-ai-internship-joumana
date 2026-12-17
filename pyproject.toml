@@ -1,0 +1,25 @@
+[project]
+name = "develo-ai-internship-joumana"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=3.71.0",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
