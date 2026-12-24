@@ -4,7 +4,7 @@
 
 ## Week 1 — Develo Systems AI & Software Engineering Internship
 
-**Author:** Joumana Zakaria
+**Author:** Joumana JJ
 
 ## Project Overview
 
