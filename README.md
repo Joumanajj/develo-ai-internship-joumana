@@ -1,4 +1,13 @@
-# Develo Systems AI Internship</h1>
+<table>
+  <tr>
+    <td valign="middle">
+      <img src="image.png" alt="Develo Systems Logo" width="70" />
+    </td>
+    <td valign="middle">
+      <h1>Develo Systems AI Internship</h1>
+    </td>
+  </tr>
+</table>
 
 **Intern:** Joumana  
 **Program:** 12-Week AI Internship  
@@ -12,7 +21,7 @@ This repository documents my learning and practical work throughout the Develo S
 
 | Week | Project | Description |
 |---|---|---|
-| 01 | Data Explorer | Data exploration and analysis |
+| 01 | [NASA Near-Earth Objects Data Explorer](week01-data-explorer/README.md) | Exploratory data analysis and aerospace visualisation |
 | 02 | Classic ML | Traditional machine learning |
 | 03 | Micrograd | Understanding automatic differentiation |
 | 04 | Tiny GPT | Building a small GPT model |
