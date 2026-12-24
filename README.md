@@ -1,13 +1,4 @@
-<table>
-  <tr>
-    <td valign="middle">
-      <img src="image.png" alt="Develo Systems Logo" width="70" />
-    </td>
-    <td valign="middle">
-      <h1>Develo Systems AI Internship</h1>
-    </td>
-  </tr>
-</table>
+# Develo Systems AI Internship</h1>
 
 **Intern:** Joumana  
 **Program:** 12-Week AI Internship  
