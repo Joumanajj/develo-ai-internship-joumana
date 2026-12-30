@@ -81,6 +81,18 @@ three PNG charts in the outputs/ directory.
 | correlation.png | Correlation between numerical features |
 | hazardous.png | Potentially hazardous and non-hazardous records |
 
+## Support for Other CSV Datasets
+
+Following the Week 1 code review, the application was improved to support different CSV dataset structures.
+
+- Automatically detects numerical columns using `df.select_dtypes("number")`.
+- Generates distribution and correlation charts without requiring NASA-specific column names.
+- Preserves the original NASA visualisations when the relevant columns are available.
+- Generates a missing-values bar chart for datasets without a boolean hazardous column.
+- Handles datasets without numerical columns gracefully.
+
+Two additional automated tests verify these improvements using non-NASA datasets.
+
 ## Key Findings
 
 - The dataset contains 90,836 records and 10 features.
@@ -100,7 +112,7 @@ a predicted collision with Earth.
 
 ## Automated Testing
 
-Six project-specific tests verify:
+Eight project-specific tests verify:
 
 1. CSV loading
 2. Missing file handling
@@ -108,6 +120,8 @@ Six project-specific tests verify:
 4. Missing value detection
 5. PNG chart generation
 6. Complete application execution
+7. Support for non-NASA datasets
+8. Handling datasets without numerical columns
 
 Run from the repository root:
 
@@ -134,7 +148,7 @@ on pull requests.
 
 ## Future Improvements
 
-- Support additional CSV dataset structures.
+- Allow users to select specific columns for visualisation.
 - Add configurable chart generation.
 - Add interactive visualisations.
 - Explore machine learning for hazard classification.

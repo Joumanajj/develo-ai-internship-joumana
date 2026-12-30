@@ -45,84 +45,148 @@ def save_charts(
     """Generate and save three dataset visualisations."""
 
     # A non-interactive backend for saving charts.
-    # Matplotlib backend: Agg Generates images without opening windows.
-    # Matplotlib backend: TkAgg Displays interactive graphical windows.
+    # Agg generates images without opening windows.
+    # TkAgg displays interactive graphical windows.
     plt.switch_backend("Agg")
-
     # mkdir(): Automatically creates the output folder.
     output_dir.mkdir(parents=True, exist_ok=True)
-
     sns.set_theme(style="whitegrid")
 
-    # Chart 1: Velocity distribution
+    # select_dtypes(): Automatically detects numerical columns.
+    # Avoids hard-coded column names and supports different CSV datasets.
+    numeric = df.select_dtypes("number")
+
+    # Remove infinite values and entirely missing numerical columns.
+    numeric = numeric.replace(
+        [float("inf"), float("-inf")], float("nan")
+    ).dropna(axis=1, how="all")
+
+    # Exclude identifier columns when other numerical features exist.
+    if "id" in numeric.columns and len(numeric.columns) > 1:
+        numeric = numeric.drop(columns="id")
+
+    # Chart 1: Distribution
     fig, ax = plt.subplots(figsize=(10, 6))
 
-    ax.hist(
-        df["relative_velocity"].dropna(),
-        bins=40,
-        color="#2563eb",
-        edgecolor="white",
-    )
+    if not numeric.empty:
+        # Preserve the NASA velocity chart when available.
+        if "relative_velocity" in numeric.columns:
+            column = "relative_velocity"
+            title = "Near-Earth Object Velocity Distribution"
+            label = "Relative Velocity"
+        else:
+            # Select the first available numerical column.
+            column = numeric.columns[0]
+            title = f"Distribution of {column}"
+            label = column
 
-    ax.set_title("Near-Earth Object Velocity Distribution")
-    ax.set_xlabel("Relative Velocity")
-    ax.set_ylabel("Number of Records")
+        ax.hist(
+            numeric[column].dropna(),
+            bins=40,
+            color="#2563eb",
+            edgecolor="white",
+        )
+
+        ax.set_title(title)
+        ax.set_xlabel(label)
+        ax.set_ylabel("Number of Records")
+
+    else:
+        ax.text(
+            0.5, 0.5,
+            "No numerical data available",
+            ha="center",
+            va="center",
+            transform=ax.transAxes,
+        )
+        ax.set_axis_off()
 
     fig.tight_layout()
     fig.savefig(output_dir / "distribution.png", dpi=300)
     plt.close(fig)
 
-    # Chart 2: Correlation heatmap
-    columns = [
-        "est_diameter_min",
-        "est_diameter_max",
-        "relative_velocity",
-        "miss_distance",
-        "absolute_magnitude",
-    ]
-
-    # corr(): Calculates correlations between features.
-    correlation = df[columns].corr()
+    # Chart 2: Dynamic correlation heatmap
+    # corr(): Calculates correlations between numerical features.
+    correlation = numeric.corr()
 
     fig, ax = plt.subplots(figsize=(10, 8))
 
-    sns.heatmap(
-        correlation,
-        annot=True,
-        cmap="coolwarm",
-        fmt=".2f",
-        vmin=-1,
-        vmax=1,
-        ax=ax,
-    )
+    if not correlation.empty and correlation.notna().any().any():
+        sns.heatmap(
+            correlation,
+            annot=True,
+            cmap="coolwarm",
+            fmt=".2f",
+            vmin=-1,
+            vmax=1,
+            ax=ax,
+        )
 
-    ax.set_title("Near-Earth Object Correlation Heatmap")
+        if "relative_velocity" in numeric.columns:
+            ax.set_title("Near-Earth Object Correlation Heatmap")
+        else:
+            ax.set_title("Numerical Feature Correlation Heatmap")
 
-    fig.tight_layout()
-    fig.savefig(output_dir / "correlation.png", dpi=300)
-    plt.close(fig)
-
-    # Chart 3: Hazard classification
-    counts = df["hazardous"].value_counts().reindex([False, True], fill_value=0)
-
-    fig, ax = plt.subplots(figsize=(8, 6))
-
-    bars = ax.bar(
-        ["Non-hazardous", "Potentially hazardous"],
-        counts.values,
-        color=["#2563eb", "#fe0002"],
-    )
-
-    ax.bar_label(bars, padding=4)
-    ax.set_title("Near-Earth Object Hazard Classification")
-    ax.set_ylabel("Number of Records")
-    ax.margins(y=0.1)
+    else:
+        ax.text(
+            0.5, 0.5,
+            "Insufficient numerical data for correlation",
+            ha="center",
+            va="center",
+            transform=ax.transAxes,
+        )
+        ax.set_axis_off()
 
     fig.tight_layout()
     # savefig(): Saves the chart as an image.
     # dpi=300: Saves a high-resolution image.
-    fig.savefig(output_dir / "hazardous.png", dpi=300)
+    fig.savefig(output_dir / "correlation.png", dpi=300)
+    
     # plt.close(): Releases memory after generating each chart.
+    plt.close(fig)
+
+    # Chart 3: Hazard classification or missing values
+    fig, ax = plt.subplots(figsize=(8, 6))
+
+    if (
+        "hazardous" in df.columns
+        and pd.api.types.is_bool_dtype(df["hazardous"])
+    ):
+        # Preserve the original NASA hazard classification chart.
+        counts = df["hazardous"].value_counts().reindex(
+            [False, True], fill_value=0
+        )
+
+        bars = ax.bar(
+            ["Non-hazardous", "Potentially hazardous"],
+            counts.values,
+            color=["#2563eb", "#fe0002"],
+        )
+
+        ax.bar_label(bars, padding=4)
+        ax.set_title("Near-Earth Object Hazard Classification")
+        ax.set_ylabel("Number of Records")
+        filename = "hazardous.png"
+
+    else:
+        # Fallback chart for other datasets.
+        missing = df.isna().sum()
+
+        bars = ax.bar(
+            missing.index.astype(str),
+            missing.values,
+            color="#2563eb",
+        )
+
+        ax.bar_label(bars, padding=4)
+        ax.set_title("Missing Values by Column")
+        ax.set_ylabel("Number of Missing Values")
+        ax.tick_params(axis="x", labelrotation=45)
+        filename = "missing_values.png"
+
+    ax.margins(y=0.1)
+    fig.tight_layout()
+    fig.savefig(output_dir / filename, dpi=300)
     plt.close(fig)
 
     print(f"\nThree charts saved to {output_dir}")

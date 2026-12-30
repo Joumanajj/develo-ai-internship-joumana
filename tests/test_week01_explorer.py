@@ -106,3 +106,42 @@ def test_main(tmp_path, monkeypatch, capsys, sample_data):
     assert "Row count:\n3" in output
     assert "Three charts saved" in output
     assert len(list((tmp_path / "outputs").glob("*.png"))) == 3
+
+    # Test 7: Verify support for non-NASA datasets.
+def test_generic_dataset(tmp_path):
+    df = pd.DataFrame(
+        {
+            "age": [23, 28, 35],
+            "salary": [15000, 22000, 35000],
+            "experience": [1, 3, 8],
+            "department": ["IT", "HR", "IT"],
+        }
+    )
+
+    output_dir = tmp_path / "outputs"
+
+    save_charts(df, output_dir)
+
+    expected_files = {
+        "distribution.png",
+        "correlation.png",
+        "missing_values.png",
+    }
+
+    assert {file.name for file in output_dir.iterdir()} == expected_files
+
+
+# Test 8: Verify datasets without numerical columns.
+def test_no_numeric_columns(tmp_path):
+    df = pd.DataFrame(
+        {
+            "name": ["Sara", "Omar", "Mariam"],
+            "department": ["IT", "HR", "IT"],
+        }
+    )
+
+    output_dir = tmp_path / "outputs"
+
+    save_charts(df, output_dir)
+
+    assert len(list(output_dir.glob("*.png"))) == 3
